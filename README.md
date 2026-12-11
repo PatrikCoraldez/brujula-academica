@@ -1,5 +1,5 @@
 # Brújula Académica 🧭 — a study-path advisor on an embedded Relate graph
-
+https://youtu.be/FUfx27TD0uk
 > *Relate by Neo4j Hackathon 2026* · Python · Cypher · MCP · topic: `relate`
 > 🇪🇸 Versión en español: [LEEME.md](LEEME.md)
 
