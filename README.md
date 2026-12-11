@@ -25,7 +25,7 @@ Requirements: **Python 3.9+** (tested on 3.14, Windows). Nothing else: no server
 no account, no Docker.
 
 ```bash
-git clone <this-repo-url>
+git clone [<this-repo-url>](https://github.com/PatrikCoraldez/brujula-academica.git)
 cd brujula-academica
 python -m venv .venv
 # Windows:  .venv\Scripts\activate      macOS/Linux:  source .venv/bin/activate
