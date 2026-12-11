@@ -2,6 +2,10 @@
 https://youtu.be/FUfx27TD0uk
 > *Relate by Neo4j Hackathon 2026* · Python · Cypher · MCP · topic: `relate`
 > 🇪🇸 Versión en español: [LEEME.md](LEEME.md)
+> ## Team
+- Segundo Aroni Luis Angel
+- Espinoza Quispe Marilyn
+- Coraldez Barauna Patrik Miguel
 
 Every semester, university students ask the same questions:
 *"What can I enroll in now?"*, *"How many terms until I can take AI?"*,
