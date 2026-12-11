@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brújula Académica - curriculum graph (Relate)</title>
+<style>
+  :root { --bg:#fafaf9; --ink:#1c1917; --muted:#78716c; --line:#d6d3d1;
+          --passed:#15803d; --avail:#d97706; --locked:#a8a29e; --skill:#2563eb; --role:#7c3aed; --hi:#dc2626; }
+  * { box-sizing:border-box } body { margin:0; font:14px/1.45 system-ui,Segoe UI,sans-serif; color:var(--ink); background:var(--bg) }
+  header { padding:16px 24px; border-bottom:1px solid var(--line); display:flex; gap:24px; align-items:center; flex-wrap:wrap }
+  h1 { font-size:18px; margin:0 } .muted { color:var(--muted) }
+  select { font:inherit; padding:4px 8px }
+  .legend span { display:inline-flex; align-items:center; gap:6px; margin-right:14px }
+  .dot { width:10px; height:10px; border-radius:50% }
+  main { display:grid; grid-template-columns: 1fr 300px; min-height:calc(100vh - 66px) }
+  #wrap { overflow:auto } svg { display:block }
+  aside { border-left:1px solid var(--line); padding:16px; overflow:auto; background:#fff }
+  aside h2 { font-size:14px; margin:16px 0 8px } .fit { display:grid; grid-template-columns:1fr 40px; gap:2px 8px; font-size:13px }
+  .meter { height:6px; background:#e7e5e4; border-radius:3px; grid-column:1/3; margin-bottom:6px }
+  .meter i { display:block; height:100%; background:var(--role); border-radius:3px }
+  .node text { font-size:11px; pointer-events:none } .node { cursor:pointer }
+  .edge { fill:none; stroke:var(--line); stroke-width:1.2 } .edge.hi { stroke:var(--hi); stroke-width:2.2 }
+  .node.dim, .edge.dim { opacity:.18 }
+</style></head><body>
+<header>
+  <div><h1>Brújula Académica</h1><div class="muted">Curriculum graph served from an embedded Relate store</div></div>
+  <label>Student <select id="student"></select></label>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--passed)"></i>passed</span>
+    <span><i class="dot" style="background:var(--avail)"></i>can take now</span>
+    <span><i class="dot" style="background:var(--locked)"></i>locked</span>
+    <span><i class="dot" style="background:var(--skill)"></i>skill</span>
+    <span><i class="dot" style="background:var(--role)"></i>job role</span>
+  </div>
+  <div class="muted">Click a course to trace its prerequisites (red).</div>
+</header>
+<main><div id="wrap"><svg id="g"></svg></div><aside id="side"></aside></main>
+<script>
+const D = {"courses": [{"code": "COM101", "name": "Technical Communication", "cycle": 1, "credits": 3}, {"code": "MAT101", "name": "Calculus I", "cycle": 1, "credits": 4}, {"code": "MAT102", "name": "Discrete Mathematics", "cycle": 1, "credits": 4}, {"code": "PRG101", "name": "Introduction to Programming", "cycle": 1, "credits": 4}, {"code": "MAT201", "name": "Calculus II", "cycle": 2, "credits": 4}, {"code": "MAT202", "name": "Linear Algebra", "cycle": 2, "credits": 4}, {"code": "PRG201", "name": "Object-Oriented Programming", "cycle": 2, "credits": 4}, {"code": "SYS201", "name": "Computer Organization", "cycle": 2, "credits": 3}, {"code": "DB301", "name": "Databases I", "cycle": 3, "credits": 4}, {"code": "MAT301", "name": "Probability and Statistics", "cycle": 3, "credits": 4}, {"code": "PRG301", "name": "Data Structures", "cycle": 3, "credits": 4}, {"code": "WEB301", "name": "Web Development", "cycle": 3, "credits": 3}, {"code": "DB401", "name": "Databases II", "cycle": 4, "credits": 4}, {"code": "PRG401", "name": "Algorithms Design", "cycle": 4, "credits": 4}, {"code": "SWE401", "name": "Software Engineering I", "cycle": 4, "credits": 4}, {"code": "SYS401", "name": "Operating Systems", "cycle": 4, "credits": 4}, {"code": "DS501", "name": "Data Science Fundamentals", "cycle": 5, "credits": 4}, {"code": "GRA501", "name": "Graph Theory and Graph Databases", "cycle": 5, "credits": 3}, {"code": "NET501", "name": "Computer Networks", "cycle": 5, "credits": 4}, {"code": "SWE501", "name": "Software Engineering II", "cycle": 5, "credits": 4}, {"code": "AI601", "name": "Artificial Intelligence", "cycle": 6, "credits": 4}, {"code": "CLD601", "name": "Cloud Computing", "cycle": 6, "credits": 4}, {"code": "SEC601", "name": "Information Security", "cycle": 6, "credits": 4}, {"code": "SWE601", "name": "Software Architecture", "cycle": 6, "credits": 4}, {"code": "DEV701", "name": "DevOps and Continuous Delivery", "cycle": 7, "credits": 3}, {"code": "ML701", "name": "Machine Learning", "cycle": 7, "credits": 4}, {"code": "MOB701", "name": "Mobile Development", "cycle": 7, "credits": 3}, {"code": "SEC701", "name": "Ethical Hacking", "cycle": 7, "credits": 3}, {"code": "AI801", "name": "AI Agents and Knowledge Graphs", "cycle": 8, "credits": 4}, {"code": "CAP801", "name": "Capstone Project", "cycle": 8, "credits": 6}, {"code": "DL801", "name": "Deep Learning", "cycle": 8, "credits": 4}, {"code": "MGT801", "name": "IT Project Management", "cycle": 8, "credits": 3}], "requires": [{"from": "MAT201", "to": "MAT101"}, {"from": "MAT202", "to": "MAT102"}, {"from": "PRG201", "to": "PRG101"}, {"from": "SYS201", "to": "PRG101"}, {"from": "MAT301", "to": "MAT201"}, {"from": "PRG301", "to": "MAT102"}, {"from": "PRG301", "to": "PRG201"}, {"from": "DB301", "to": "PRG201"}, {"from": "WEB301", "to": "PRG201"}, {"from": "PRG401", "to": "PRG301"}, {"from": "DB401", "to": "DB301"}, {"from": "SYS401", "to": "PRG301"}, {"from": "SYS401", "to": "SYS201"}, {"from": "SWE401", "to": "COM101"}, {"from": "SWE401", "to": "PRG201"}, {"from": "NET501", "to": "SYS401"}, {"from": "SWE501", "to": "DB301"}, {"from": "SWE501", "to": "SWE401"}, {"from": "DS501", "to": "DB301"}, {"from": "DS501", "to": "MAT301"}, {"from": "GRA501", "to": "DB401"}, {"from": "GRA501", "to": "PRG401"}, {"from": "AI601", "to": "MAT301"}, {"from": "AI601", "to": "PRG401"}, {"from": "SEC601", "to": "NET501"}, {"from": "CLD601", "to": "DB401"}, {"from": "CLD601", "to": "NET501"}, {"from": "SWE601", "to": "SWE501"}, {"from": "ML701", "to": "MAT202"}, {"from": "ML701", "to": "AI601"}, {"from": "DEV701", "to": "SWE501"}, {"from": "DEV701", "to": "CLD601"}, {"from": "SEC701", "to": "SEC601"}, {"from": "MOB701", "to": "SWE401"}, {"from": "MOB701", "to": "WEB301"}, {"from": "AI801", "to": "GRA501"}, {"from": "AI801", "to": "AI601"}, {"from": "CAP801", "to": "MGT801"}, {"from": "CAP801", "to": "SWE601"}, {"from": "DL801", "to": "ML701"}, {"from": "MGT801", "to": "SWE501"}], "skills": [{"name": "AI Agents"}, {"name": "Algorithms"}, {"name": "Architecture"}, {"name": "CI/CD"}, {"name": "Cloud"}, {"name": "Communication"}, {"name": "Cypher"}, {"name": "Deep Learning"}, {"name": "Graph Modeling"}, {"name": "Linux"}, {"name": "Machine Learning"}, {"name": "Mathematics"}, {"name": "Mobile"}, {"name": "Networking"}, {"name": "Programming"}, {"name": "Project Management"}, {"name": "SQL"}, {"name": "Security"}, {"name": "Statistics"}, {"name": "Web"}], "teaches": [{"from": "PRG201", "to": "Programming"}, {"from": "PRG101", "to": "Programming"}, {"from": "MAT202", "to": "Mathematics"}, {"from": "MAT102", "to": "Mathematics"}, {"from": "MAT101", "to": "Mathematics"}, {"from": "DS501", "to": "Statistics"}, {"from": "MAT301", "to": "Statistics"}, {"from": "PRG401", "to": "Algorithms"}, {"from": "PRG301", "to": "Algorithms"}, {"from": "DB401", "to": "SQL"}, {"from": "DB301", "to": "SQL"}, {"from": "AI801", "to": "Graph Modeling"}, {"from": "GRA501", "to": "Graph Modeling"}, {"from": "AI801", "to": "Cypher"}, {"from": "GRA501", "to": "Cypher"}, {"from": "WEB301", "to": "Web"}, {"from": "NET501", "to": "Networking"}, {"from": "DEV701", "to": "Linux"}, {"from": "SYS401", "to": "Linux"}, {"from": "SEC701", "to": "Security"}, {"from": "SEC601", "to": "Security"}, {"from": "CLD601", "to": "Cloud"}, {"from": "DEV701", "to": "CI/CD"}, {"from": "ML701", "to": "Machine Learning"}, {"from": "DS501", "to": "Machine Learning"}, {"from": "DL801", "to": "Deep Learning"}, {"from": "AI801", "to": "AI Agents"}, {"from": "AI601", "to": "AI Agents"}, {"from": "SWE401", "to": "Architecture"}, {"from": "SWE601", "to": "Architecture"}, {"from": "CAP801", "to": "Communication"}, {"from": "COM101", "to": "Communication"}, {"from": "CAP801", "to": "Project Management"}, {"from": "MGT801", "to": "Project Management"}, {"from": "MOB701", "to": "Mobile"}], "roles": [{"name": "AI Agent Engineer"}, {"name": "Backend Developer"}, {"name": "Data Scientist"}, {"name": "DevOps Engineer"}, {"name": "Mobile Developer"}, {"name": "Security Analyst"}], "needs": [{"from": "Data Scientist", "to": "Communication"}, {"from": "Data Scientist", "to": "Machine Learning"}, {"from": "Data Scientist", "to": "SQL"}, {"from": "Data Scientist", "to": "Statistics"}, {"from": "Data Scientist", "to": "Programming"}, {"from": "AI Agent Engineer", "to": "Cloud"}, {"from": "AI Agent Engineer", "to": "Machine Learning"}, {"from": "AI Agent Engineer", "to": "Cypher"}, {"from": "AI Agent Engineer", "to": "Graph Modeling"}, {"from": "AI Agent Engineer", "to": "AI Agents"}, {"from": "AI Agent Engineer", "to": "Programming"}, {"from": "Backend Developer", "to": "Linux"}, {"from": "Backend Developer", "to": "Architecture"}, {"from": "Backend Developer", "to": "Web"}, {"from": "Backend Developer", "to": "SQL"}, {"from": "Backend Developer", "to": "Programming"}, {"from": "DevOps Engineer", "to": "Programming"}, {"from": "DevOps Engineer", "to": "Networking"}, {"from": "DevOps Engineer", "to": "CI/CD"}, {"from": "DevOps Engineer", "to": "Cloud"}, {"from": "DevOps Engineer", "to": "Linux"}, {"from": "Security Analyst", "to": "Communication"}, {"from": "Security Analyst", "to": "Linux"}, {"from": "Security Analyst", "to": "Security"}, {"from": "Security Analyst", "to": "Networking"}, {"from": "Mobile Developer", "to": "Architecture"}, {"from": "Mobile Developer", "to": "Web"}, {"from": "Mobile Developer", "to": "Mobile"}, {"from": "Mobile Developer", "to": "Programming"}], "students": {"Ana": {"passed": ["DB301", "PRG301", "SYS201", "PRG201", "MAT201", "COM101", "PRG101", "MAT102", "MAT101"], "available": ["SWE401", "MAT301", "PRG401", "SYS401", "DB401", "MAT202", "WEB301"], "fit": [{"role": "Data Scientist", "have": 3, "needed": 5, "percent": 60, "missing": ["Machine Learning", "Statistics"]}, {"role": "Backend Developer", "have": 2, "needed": 5, "percent": 40, "missing": ["Linux", "Architecture", "Web"]}, {"role": "Mobile Developer", "have": 1, "needed": 4, "percent": 25, "missing": ["Architecture", "Web", "Mobile"]}, {"role": "Security Analyst", "have": 1, "needed": 4, "percent": 25, "missing": ["Linux", "Security", "Networking"]}, {"role": "DevOps Engineer", "have": 1, "needed": 5, "percent": 20, "missing": ["Networking", "CI/CD", "Cloud", "Linux"]}, {"role": "AI Agent Engineer", "have": 1, "needed": 6, "percent": 17, "missing": ["Cloud", "Machine Learning", "Cypher", "Graph Modeling", "AI Agents"]}]}, "Bruno": {"passed": ["SWE401", "DB401", "PRG401", "WEB301", "DB301", "PRG301", "MAT301", "SYS201", "PRG201", "MAT202", "MAT201", "COM101", "PRG101", "MAT102", "MAT101"], "available": ["SYS401", "SWE501", "AI601", "GRA501", "DS501", "MOB701"], "fit": [{"role": "Backend Developer", "have": 4, "needed": 5, "percent": 80, "missing": ["Linux"]}, {"role": "Data Scientist", "have": 4, "needed": 5, "percent": 80, "missing": ["Machine Learning"]}, {"role": "Mobile Developer", "have": 3, "needed": 4, "percent": 75, "missing": ["Mobile"]}, {"role": "Security Analyst", "have": 1, "needed": 4, "percent": 25, "missing": ["Linux", "Security", "Networking"]}, {"role": "DevOps Engineer", "have": 1, "needed": 5, "percent": 20, "missing": ["Networking", "CI/CD", "Cloud", "Linux"]}, {"role": "AI Agent Engineer", "have": 1, "needed": 6, "percent": 17, "missing": ["Cloud", "Machine Learning", "Cypher", "Graph Modeling", "AI Agents"]}]}, "Carla": {"passed": ["COM101", "PRG101", "MAT101"], "available": ["PRG201", "MAT102", "MAT201", "SYS201"], "fit": [{"role": "Data Scientist", "have": 2, "needed": 5, "percent": 40, "missing": ["Machine Learning", "SQL", "Statistics"]}, {"role": "Mobile Developer", "have": 1, "needed": 4, "percent": 25, "missing": ["Architecture", "Web", "Mobile"]}, {"role": "Security Analyst", "have": 1, "needed": 4, "percent": 25, "missing": ["Linux", "Security", "Networking"]}, {"role": "Backend Developer", "have": 1, "needed": 5, "percent": 20, "missing": ["Linux", "Architecture", "Web", "SQL"]}, {"role": "DevOps Engineer", "have": 1, "needed": 5, "percent": 20, "missing": ["Networking", "CI/CD", "Cloud", "Linux"]}, {"role": "AI Agent Engineer", "have": 1, "needed": 6, "percent": 17, "missing": ["Cloud", "Machine Learning", "Cypher", "Graph Modeling", "AI Agents"]}]}}};
+const COLW = 150, ROWH = 46, PAD = 40, NODE_W = 120;
+const pos = {};
+D.courses.forEach(c => {
+  const col = D.courses.filter(x => x.cycle === c.cycle);
+  pos[c.code] = { x: PAD + (c.cycle - 1) * COLW, y: PAD + 30 + col.indexOf(c) * ROWH * 1.6, kind: "course", label: c.code, sub: c.name };
+});
+const skillX = PAD + 8 * COLW + 40, roleX = skillX + 190;
+D.skills.forEach((s, i) => pos["S:" + s.name] = { x: skillX, y: PAD + 30 + i * 30, kind: "skill", label: s.name });
+D.roles.forEach((r, i) => pos["R:" + r.name] = { x: roleX, y: PAD + 80 + i * 90, kind: "role", label: r.name });
+
+const edges = [
+  ...D.requires.map(e => ({ a: e.from, b: e.to, t: "req" })),
+  ...D.teaches.map(e => ({ a: e.from, b: "S:" + e.to, t: "teach" })),
+  ...D.needs.map(e => ({ a: "R:" + e.from, b: "S:" + e.to, t: "need" })),
+];
+const W = roleX + 200, H = Math.max(...Object.values(pos).map(p => p.y)) + 80;
+const svg = document.getElementById("g"); svg.setAttribute("width", W); svg.setAttribute("height", H);
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a, p = svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+
+for (let c = 1; c <= 8; c++) { const t = el("text", { x: PAD + (c - 1) * COLW, y: 24, "font-size": 12, fill: "#78716c" }); t.textContent = "Cycle " + c; }
+const tS = el("text", { x: skillX, y: 24, "font-size": 12, fill: "#78716c" }); tS.textContent = "Skills";
+const tR = el("text", { x: roleX, y: 24, "font-size": 12, fill: "#78716c" }); tR.textContent = "Job roles";
+
+const anchor = (k, side) => { const p = pos[k]; const w = p.kind === "course" ? NODE_W : 0;
+  return side === "r" ? [p.x + w, p.y] : [p.x, p.y]; };
+edges.forEach(e => {
+  let [x1, y1] = e.t === "need" ? anchor(e.b, "r") : anchor(e.b, e.t === "req" ? "r" : "l");
+  let [x2, y2] = e.t === "need" ? anchor(e.a, "l") : anchor(e.a, e.t === "req" ? "l" : "r");
+  if (e.t === "teach") [x1, y1, x2, y2] = [...anchor(e.a, "r"), ...anchor(e.b, "l")];
+  const mx = (x1 + x2) / 2;
+  e.el = el("path", { class: "edge", d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}` });
+});
+Object.entries(pos).forEach(([k, p]) => {
+  const g = el("g", { class: "node", transform: `translate(${p.x},${p.y})` }); p.el = g;
+  if (p.kind === "course") {
+    p.box = el("rect", { x: 0, y: -15, width: NODE_W, height: 30, rx: 6, fill: "#fff", stroke: "#a8a29e", "stroke-width": 2 }, g);
+    const t = el("text", { x: 8, y: -2, "font-weight": 600 }, g); t.textContent = p.label;
+    const s = el("text", { x: 8, y: 10, fill: "#78716c", "font-size": 9 }, g); s.textContent = p.sub.length > 22 ? p.sub.slice(0, 21) + "…" : p.sub;
+    g.addEventListener("click", () => trace(k));
+  } else {
+    el("circle", { r: 6, fill: p.kind === "skill" ? "var(--skill)" : "var(--role)" }, g);
+    const t = el("text", { x: 10, y: 4 }, g); t.textContent = p.label;
+  }
+});
+
+function trace(code) {
+  const up = new Set([code]), stack = [code];
+  while (stack.length) { const c = stack.pop(); D.requires.filter(e => e.from === c).forEach(e => { if (!up.has(e.to)) { up.add(e.to); stack.push(e.to); } }); }
+  edges.forEach(e => { const on = e.t === "req" && up.has(e.a) && up.has(e.b); e.el.classList.toggle("hi", on); e.el.classList.toggle("dim", !on); });
+  Object.entries(pos).forEach(([k, p]) => p.el.classList.toggle("dim", !up.has(k)));
+  svg.onclick = ev => { if (ev.target === svg) { edges.forEach(e => e.el.classList.remove("hi", "dim")); Object.values(pos).forEach(p => p.el.classList.remove("dim")); } };
+}
+
+const sel = document.getElementById("student");
+Object.keys(D.students).forEach(n => { const o = document.createElement("option"); o.textContent = n; sel.appendChild(o); });
+function paint() {
+  const s = D.students[sel.value];
+  D.courses.forEach(c => {
+    const col = s.passed.includes(c.code) ? "var(--passed)" : s.available.includes(c.code) ? "var(--avail)" : "var(--locked)";
+    pos[c.code].box.setAttribute("stroke", col);
+    pos[c.code].box.setAttribute("fill", s.passed.includes(c.code) ? "#f0fdf4" : s.available.includes(c.code) ? "#fffbeb" : "#fff");
+  });
+  const side = document.getElementById("side");
+  side.innerHTML = `<h2>${sel.value}</h2><div class="muted">${s.passed.length} passed · ${s.available.length} available now</div>
+    <h2>Career fit</h2><div class="fit">` + s.fit.map(f => `<span>${f.role}</span><b>${f.percent}%</b>
+    <div class="meter"><i style="width:${f.percent}%"></i></div>`).join("") + `</div>
+    <h2>Can take now</h2><div>${s.available.join(", ") || "—"}</div>`;
+}
+sel.onchange = paint; paint();
+</script></body></html>

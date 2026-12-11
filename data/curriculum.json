@@ -1,0 +1,123 @@
+{
+  "courses": [
+    {"code": "MAT101", "name": "Calculus I", "credits": 4, "cycle": 1},
+    {"code": "MAT102", "name": "Discrete Mathematics", "credits": 4, "cycle": 1},
+    {"code": "PRG101", "name": "Introduction to Programming", "credits": 4, "cycle": 1},
+    {"code": "COM101", "name": "Technical Communication", "credits": 3, "cycle": 1},
+
+    {"code": "MAT201", "name": "Calculus II", "credits": 4, "cycle": 2},
+    {"code": "MAT202", "name": "Linear Algebra", "credits": 4, "cycle": 2},
+    {"code": "PRG201", "name": "Object-Oriented Programming", "credits": 4, "cycle": 2},
+    {"code": "SYS201", "name": "Computer Organization", "credits": 3, "cycle": 2},
+
+    {"code": "MAT301", "name": "Probability and Statistics", "credits": 4, "cycle": 3},
+    {"code": "PRG301", "name": "Data Structures", "credits": 4, "cycle": 3},
+    {"code": "DB301", "name": "Databases I", "credits": 4, "cycle": 3},
+    {"code": "WEB301", "name": "Web Development", "credits": 3, "cycle": 3},
+
+    {"code": "PRG401", "name": "Algorithms Design", "credits": 4, "cycle": 4},
+    {"code": "DB401", "name": "Databases II", "credits": 4, "cycle": 4},
+    {"code": "SYS401", "name": "Operating Systems", "credits": 4, "cycle": 4},
+    {"code": "SWE401", "name": "Software Engineering I", "credits": 4, "cycle": 4},
+
+    {"code": "NET501", "name": "Computer Networks", "credits": 4, "cycle": 5},
+    {"code": "SWE501", "name": "Software Engineering II", "credits": 4, "cycle": 5},
+    {"code": "DS501", "name": "Data Science Fundamentals", "credits": 4, "cycle": 5},
+    {"code": "GRA501", "name": "Graph Theory and Graph Databases", "credits": 3, "cycle": 5},
+
+    {"code": "AI601", "name": "Artificial Intelligence", "credits": 4, "cycle": 6},
+    {"code": "SEC601", "name": "Information Security", "credits": 4, "cycle": 6},
+    {"code": "CLD601", "name": "Cloud Computing", "credits": 4, "cycle": 6},
+    {"code": "SWE601", "name": "Software Architecture", "credits": 4, "cycle": 6},
+
+    {"code": "ML701", "name": "Machine Learning", "credits": 4, "cycle": 7},
+    {"code": "DEV701", "name": "DevOps and Continuous Delivery", "credits": 3, "cycle": 7},
+    {"code": "SEC701", "name": "Ethical Hacking", "credits": 3, "cycle": 7},
+    {"code": "MOB701", "name": "Mobile Development", "credits": 3, "cycle": 7},
+
+    {"code": "AI801", "name": "AI Agents and Knowledge Graphs", "credits": 4, "cycle": 8},
+    {"code": "CAP801", "name": "Capstone Project", "credits": 6, "cycle": 8},
+    {"code": "DL801", "name": "Deep Learning", "credits": 4, "cycle": 8},
+    {"code": "MGT801", "name": "IT Project Management", "credits": 3, "cycle": 8}
+  ],
+
+  "requires": [
+    ["MAT201", "MAT101"],
+    ["MAT202", "MAT102"],
+    ["PRG201", "PRG101"],
+    ["SYS201", "PRG101"],
+    ["MAT301", "MAT201"],
+    ["PRG301", "PRG201"],
+    ["PRG301", "MAT102"],
+    ["DB301", "PRG201"],
+    ["WEB301", "PRG201"],
+    ["PRG401", "PRG301"],
+    ["DB401", "DB301"],
+    ["SYS401", "SYS201"],
+    ["SYS401", "PRG301"],
+    ["SWE401", "PRG201"],
+    ["SWE401", "COM101"],
+    ["NET501", "SYS401"],
+    ["SWE501", "SWE401"],
+    ["SWE501", "DB301"],
+    ["DS501", "MAT301"],
+    ["DS501", "DB301"],
+    ["GRA501", "PRG401"],
+    ["GRA501", "DB401"],
+    ["AI601", "PRG401"],
+    ["AI601", "MAT301"],
+    ["SEC601", "NET501"],
+    ["CLD601", "NET501"],
+    ["CLD601", "DB401"],
+    ["SWE601", "SWE501"],
+    ["ML701", "AI601"],
+    ["ML701", "MAT202"],
+    ["DEV701", "CLD601"],
+    ["DEV701", "SWE501"],
+    ["SEC701", "SEC601"],
+    ["MOB701", "WEB301"],
+    ["MOB701", "SWE401"],
+    ["AI801", "AI601"],
+    ["AI801", "GRA501"],
+    ["CAP801", "SWE601"],
+    ["CAP801", "MGT801"],
+    ["DL801", "ML701"],
+    ["MGT801", "SWE501"]
+  ],
+
+  "skills": [
+    "Programming", "Mathematics", "Statistics", "Algorithms", "SQL", "Graph Modeling",
+    "Cypher", "Web", "Networking", "Linux", "Security", "Cloud", "CI/CD",
+    "Machine Learning", "Deep Learning", "AI Agents", "Architecture", "Communication",
+    "Project Management", "Mobile"
+  ],
+
+  "teaches": [
+    ["PRG101", "Programming"], ["PRG201", "Programming"], ["MAT101", "Mathematics"],
+    ["MAT102", "Mathematics"], ["MAT202", "Mathematics"], ["MAT301", "Statistics"],
+    ["PRG301", "Algorithms"], ["PRG401", "Algorithms"], ["DB301", "SQL"], ["DB401", "SQL"],
+    ["GRA501", "Graph Modeling"], ["GRA501", "Cypher"], ["WEB301", "Web"],
+    ["NET501", "Networking"], ["SYS401", "Linux"], ["SEC601", "Security"],
+    ["SEC701", "Security"], ["CLD601", "Cloud"], ["DEV701", "CI/CD"], ["DEV701", "Linux"],
+    ["DS501", "Statistics"], ["DS501", "Machine Learning"], ["ML701", "Machine Learning"],
+    ["DL801", "Deep Learning"], ["AI601", "AI Agents"], ["AI801", "AI Agents"],
+    ["AI801", "Graph Modeling"], ["AI801", "Cypher"], ["SWE601", "Architecture"],
+    ["SWE401", "Architecture"], ["COM101", "Communication"], ["CAP801", "Communication"],
+    ["MGT801", "Project Management"], ["CAP801", "Project Management"], ["MOB701", "Mobile"]
+  ],
+
+  "roles": [
+    {"name": "Data Scientist", "needs": ["Programming", "Statistics", "SQL", "Machine Learning", "Communication"]},
+    {"name": "AI Agent Engineer", "needs": ["Programming", "AI Agents", "Graph Modeling", "Cypher", "Machine Learning", "Cloud"]},
+    {"name": "Backend Developer", "needs": ["Programming", "SQL", "Web", "Architecture", "Linux"]},
+    {"name": "DevOps Engineer", "needs": ["Linux", "Cloud", "CI/CD", "Networking", "Programming"]},
+    {"name": "Security Analyst", "needs": ["Networking", "Security", "Linux", "Communication"]},
+    {"name": "Mobile Developer", "needs": ["Programming", "Mobile", "Web", "Architecture"]}
+  ],
+
+  "students": [
+    {"name": "Ana", "passed": ["MAT101", "MAT102", "PRG101", "COM101", "MAT201", "PRG201", "SYS201", "PRG301", "DB301"]},
+    {"name": "Bruno", "passed": ["MAT101", "MAT102", "PRG101", "COM101", "MAT201", "MAT202", "PRG201", "SYS201", "MAT301", "PRG301", "DB301", "WEB301", "PRG401", "DB401", "SWE401"]},
+    {"name": "Carla", "passed": ["MAT101", "PRG101", "COM101"]}
+  ]
+}

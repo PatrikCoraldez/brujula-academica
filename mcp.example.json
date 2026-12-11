@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "brujula": {
+      "command": "C:/path/to/brujula-academica/.venv/Scripts/python.exe",
+      "args": ["-m", "brujula", "mcp"],
+      "cwd": "C:/path/to/brujula-academica"
+    }
+  }
+}

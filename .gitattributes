@@ -1,0 +1,2 @@
+# Keep the saved Relate store byte-for-byte (no CRLF conversion)
+graph/** -text
