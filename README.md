@@ -78,7 +78,7 @@ Sample output:
 ---
 
 ## How we use Relate, and why
-
+**Relate mode: directory store** at `graph/brujula/` (persistent, committed to the repo, JSON codec so `graph.json` is readable).
 ### The graph
 
 ```
